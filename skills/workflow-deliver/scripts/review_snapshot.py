@@ -12,18 +12,24 @@ def positive_id(value):
 
 
 def project(url, number, github):
-    if not isinstance(url, str) or not positive_id(number):
+    if (not isinstance(url, str) or not positive_id(number) or not url.isprintable()
+            or any(c.isspace() for c in url) or "\\" in url):
         raise ValueError("missing identity")
     parts = urlsplit(url)
     suffix = f"/pull/{number}" if github else f"/-/merge_requests/{number}"
     if (parts.scheme != "https" or not parts.hostname or parts.username is not None
+            or parts.netloc.endswith(":") or parts.port == 0
             or parts.query or parts.fragment or not parts.path.endswith(suffix)):
         raise ValueError("invalid review URL")
     path = parts.path[1:-len(suffix)]
     segments = path.split("/")
-    if (len(segments) < 2 or (github and len(segments) != 2)
-            or any(not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", s) for s in segments)):
+    if len(segments) < 2 or (github and len(segments) != 2):
         raise ValueError("invalid project")
+    for index, segment in enumerate(segments):
+        # GitHub repositories can start with a dot, e.g. an organization's .github.
+        pattern = r"[a-zA-Z0-9_.-]+" if github and index == 1 else r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*"
+        if segment in (".", "..") or not re.fullmatch(pattern, segment):
+            raise ValueError("invalid project")
     return path
 
 

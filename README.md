@@ -52,6 +52,8 @@ codex plugin add workflow@hexyans-workflow
   src=$(mktemp -d)
   git clone --depth 1 https://github.com/hexyans/workflow.git "$src/workflow"
   test -f "$src/workflow/skills/$skill/SKILL.md"
+  test ! -L .agents
+  test ! -L .agents/skills
   mkdir -p .agents/skills
   mkdir ".agents/skills/$skill"
   cp -R "$src/workflow/skills/$skill/." ".agents/skills/$skill/"

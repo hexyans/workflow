@@ -36,6 +36,8 @@ Start a fresh session and select `$workflow-develop`. For **Claude Code**, run t
   set -eu
   source=/path/to/workflow/skills/workflow-specify
   test -f "$source/SKILL.md"
+  test ! -L .agents
+  test ! -L .agents/skills
   mkdir -p .agents/skills
   mkdir .agents/skills/workflow-specify
   cp -R "$source/." .agents/skills/workflow-specify/

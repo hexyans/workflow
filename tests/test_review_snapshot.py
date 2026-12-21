@@ -47,6 +47,20 @@ class ReviewSnapshot(unittest.TestCase):
         enabled = self.read("github", {**PR, "autoMergeRequest": {"enabledBy": "secret"}})
         self.assertIs(enabled["auto_merge"], True)
 
+    def test_repository_with_leading_dot_and_custom_https_port(self):
+        result = self.read("github", {**PR, "url": "https://example.org:8443/org/.github/pull/7"})
+        self.assertEqual(result["project"], "org/.github")
+
+    def test_malformed_review_addresses(self):
+        for url in ("https://example.org:notaport/org/repo/pull/7",
+                    "https://example.org:70000/org/repo/pull/7",
+                    "https://example.org:/org/repo/pull/7",
+                    "https://example.org /org/repo/pull/7",
+                    "https://example.org/org/../pull/7",
+                    "https://example.org/org/./pull/7"):
+            with self.subTest(url=url):
+                self.read("github", {**PR, "url": url}, 2)
+
     def test_gitlab_diff_base_and_start_are_not_live_target(self):
         data = {**MR, "description": "secret", "author": {"name": "secret"}, "approved": True}
         self.assertEqual(self.read("gitlab", data), {

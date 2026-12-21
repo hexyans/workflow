@@ -22,6 +22,8 @@
   set -eu
   source_dir=/path/to/workflow/skills
   target=.agents/skills
+  test ! -L .agents
+  test ! -L "$target"
   for src in "$source_dir"/workflow-*; do
     test -f "$src/SKILL.md"
     dest="$target/${src##*/}"

@@ -8,9 +8,9 @@ PR = ("push", "open_pr", "update_pr")
 READY = PR + ("retry_ci", "mark_ready")
 MERGE = ("merge", "enqueue")
 ACTIONS = {"pr": PR, "ready": READY, "merge": READY + MERGE}
-FIELDS = {"boundary", "action", "authorized_now", "effects_covered", "auto_merge", "queued"}
+FIELDS = {"boundary", "action", "authorized_now", "effects_covered", "auto_merge", "queued", "push_target"}
 MERGE_FIELDS = {
-    "base", "head", "independent", "user_review", "permissions_changed",
+    "base", "head", "independent", "user_review", "user_review_required", "permissions_changed",
     "persistence_changed", "acceptance_passed", "checks", "platform_ready",
 }
 
@@ -20,9 +20,38 @@ def valid_version(value):
             and re.fullmatch("[0-9a-f]+", value) is not None and value != "0" * len(value))
 
 
-def reviewed(review, base, head):
+def valid_pair(base, head):
+    return (valid_version(base) and valid_version(head)
+            and len(base) == len(head) and base != head)
+
+
+def approval(review):
     return (isinstance(review, dict) and set(review) == {"base", "head", "passed"}
-            and review["base"] == base and review["head"] == head and review["passed"] is True)
+            and valid_pair(review["base"], review["head"]) and review["passed"] is True)
+
+
+def reviewed(review, base, head):
+    return approval(review) and review["base"] == base and review["head"] == head
+
+
+def branch_ref(ref):
+    """Accept one full branch ref only, never a refspec, shorthand or pattern."""
+    return (isinstance(ref, str) and ref.startswith("refs/heads/") and ref.isprintable()
+            and not any(c.isspace() or c in "~^:?*[\\" for c in ref)
+            and not any(token in ref for token in ("..", "@{"))
+            and not ref.endswith(".")
+            and all(part and not part.startswith(".") and not part.endswith(".lock")
+                    for part in ref.split("/")))
+
+
+def task_destination(target):
+    refs = {"ref", "task_ref", "default_ref", "base_ref"}
+    if not isinstance(target, dict) or set(target) != refs | {"protected"}:
+        return False
+    if target["protected"] is not False or not all(branch_ref(target[key]) for key in refs):
+        return False
+    excluded = {target["default_ref"].casefold(), target["base_ref"].casefold()}
+    return target["ref"] == target["task_ref"] and target["ref"].casefold() not in excluded
 
 
 def blockers(facts):
@@ -37,12 +66,13 @@ def blockers(facts):
                           ("auto_merge", False), ("queued", False)):
         if facts.get(key) is not expected:
             issues.append(key)
+    if action == "push" and not task_destination(facts.get("push_target")):
+        issues.append("push_target")
     if action not in MERGE:
         return issues
 
     base, head = facts.get("base"), facts.get("head")
-    if not (valid_version(base) and valid_version(head) and len(base) == len(head)
-            and base != head):
+    if not valid_pair(base, head):
         issues.append("version")
     for key in ("acceptance_passed", "platform_ready"):
         if facts.get(key) is not True:
@@ -55,9 +85,16 @@ def blockers(facts):
     for key in sensitive_fields:
         if not isinstance(facts.get(key), bool):
             issues.append(key)
-    if "user_review" in facts or any(facts.get(key) is True for key in sensitive_fields):
-        if not reviewed(facts.get("user_review"), base, head):
+    required = facts.get("user_review_required", False)
+    if not isinstance(required, bool):
+        issues.append("user_review_required")
+    review = facts.get("user_review")
+    if required is True or any(facts.get(key) is True for key in sensitive_fields):
+        if not reviewed(review, base, head):
             issues.append("user_review")
+    elif "user_review" in facts and not approval(review):
+        # An optional past approval adds no requirement. A rejection still blocks.
+        issues.append("user_review")
     return issues
 
 

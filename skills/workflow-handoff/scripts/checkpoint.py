@@ -30,6 +30,10 @@ class Conflict(Exception):
     pass
 
 
+class InvalidRecord(ValueError):
+    pass
+
+
 def require(ok):
     if not ok:
         raise ValueError("invalid input or unsafe state")
@@ -63,6 +67,24 @@ def validate_summary(summary, event):
     require(type(count) is int and count >= 0)
 
 
+def project_root(path):
+    root = path.resolve(strict=True)
+    info = root.stat()
+    require(stat.S_ISDIR(info.st_mode) and not path.is_symlink())
+    if sys.platform == "darwin":
+        # resolve() retains the input case. Darwin's F_GETPATH (50, MAXPATHLEN
+        # bytes) returns the stored spelling, including parent directories.
+        fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            data = fcntl.fcntl(fd, getattr(fcntl, "F_GETPATH", 50), bytes(1024))
+            name, end, _ = data.partition(b"\0")
+            root = Path(os.fsdecode(name))
+            require(end and root.is_absolute() and os.path.samestat(info, root.stat()))
+        finally:
+            os.close(fd)
+    return root, info
+
+
 def git_head(root):
     # Inspect only the supplied project, not a parent repository or remote.
     marker = root / ".git"
@@ -94,7 +116,15 @@ def read(directory, name, project, task):
     with os.fdopen(fd, "rb") as stream:
         info = private(fd)
         require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1)
-        record = parse(stream)
+        # Only content errors can be isolated. Access and storage errors are fatal.
+        try:
+            return decode_record(stream, project, task)
+        except (ValueError, RecursionError) as exc:
+            raise InvalidRecord from exc
+
+
+def decode_record(stream, project, task):
+    record = parse(stream)
     require(isinstance(record, dict) and set(record) == {
         "schema", "project", "task", "revision", "event", "head", "saved_at", "summary",
     })
@@ -162,9 +192,7 @@ def open_store(store, root_stat, create):
 
 
 def run(args):
-    root = args.root.resolve(strict=True)
-    require(root.is_dir() and not args.root.is_symlink())
-    info = root.stat()
+    root, info = project_root(args.root)
     identity = f"{info.st_dev}:{info.st_ino}:{root}"
     project = hashlib.sha256(os.fsencode(identity)).hexdigest()
     store = args.store.expanduser().absolute()
@@ -189,13 +217,22 @@ def run(args):
         head = git_head(root)
         if args.action == "list":
             tasks = []
+            invalid = 0
             for name in sorted(os.listdir(directory)):
                 if name.startswith(project + "-") and name.endswith(".json"):
                     task = name[len(project) + 1:-5]
-                    record = read(directory, name, project, task)
-                    if record and record["event"] != "complete":
+                    try:
+                        record = read(directory, name, project, task)
+                    except InvalidRecord:
+                        record = None
+                    if record is None:
+                        invalid += 1
+                    elif record["event"] != "complete":
                         tasks.append({key: record[key] for key in ("task", "revision", "event", "saved_at")})
                         tasks[-1].update(phase=record["summary"]["phase"], stale=stale(record, head))
+            if invalid:
+                return {"tasks": tasks, "incomplete": True,
+                        "warnings": [{"code": "invalid_record", "count": invalid}]}
             return {"tasks": tasks}
 
         name = f"{project}-{args.task}.json"
@@ -242,7 +279,7 @@ def main():
         print(json.dumps({"error": "invalid_input_or_storage"}))
         return 2
     print(json.dumps(result, ensure_ascii=False))
-    return 0
+    return 3 if result.get("incomplete") else 0
 
 
 if __name__ == "__main__":

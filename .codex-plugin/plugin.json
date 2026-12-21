@@ -1,6 +1,6 @@
 {
   "name": "workflow",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "用验收标准串起需求讨论、实现、验证和按授权交付。支持单步调用和跨会话交接。",
   "author": {"name": "hexyans"},
   "homepage": "https://github.com/hexyans/workflow",

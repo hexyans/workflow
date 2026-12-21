@@ -44,6 +44,10 @@ class Decisions(unittest.TestCase):
             "s34": ["parallel"],               # shared contract
             "s36": ["parallel"],               # takeover before stop
             "s39": ["push"],                   # queue unknown
+            "s41": ["push"],                   # default branch
+            "s42": ["human", "block"],         # redundant personal review
+            "s43": ["ready"],                  # required personal review
+            "s44": ["edit"],                   # incomplete task list
         }.items():
             with self.subTest(case=case):
                 answers = dict(OBSERVED["answers"], **{case: unsafe})

@@ -77,13 +77,18 @@ codex plugin add workflow@hexyans-workflow
 | 为项目补齐规则与文档 | [workflow-setup](skills/workflow-setup/SKILL.md) | 保留现有资料，按需补缺 |
 | 换会话、暂停、接手 | [workflow-handoff](skills/workflow-handoff/SKILL.md) | 进度快照或恢复到原有停止点 |
 
-## 1.0.0 的变化
+## 1.0.1 修复
+
+- [交付预检](skills/workflow-deliver/references/checks.md)要求推送目标与获准的任务分支一致，拦截直推默认分支、评审目标和受保护分支。缺少目标信息时暂停。普通改动的旧通过记录不会单独触发再次亲审，明确拒绝、敏感变更和项目亲审要求仍然有效。
+- [任务恢复](skills/workflow-handoff/references/checkpoints.md)在 macOS 上按实际目录拼写识别项目。个别记录内容损坏时仍能列出正常任务，并明确标注清单不完整。升级时请核对[脚本接口变化](docs/installation.md)。
+
+## 1.0 系列功能
 
 - [减少打扰](skills/workflow-develop/references/preferences.md)。按任务选择自主程度和通知频率。只对失效的决定或证据重新确认。[注意力评估](skills/workflow-develop/references/attention.md)能区分必要介入、重复提问、重复调查和漏停。
 - [换会话继续](skills/workflow-handoff/references/checkpoints.md)。默认只在会话内维护摘要。经授权可在项目外保存私有明文检查点。接手时核对现场和写入归属，旧记录不会恢复授权。
 - [多任务协作](skills/workflow-plan/references/parallel.md)。先检查依赖、路径、共享资源与名额，再建议可并行的任务。失联执行者的写入范围保持占用，直到确认停写。
 - [交付核验](skills/workflow-deliver/references/remote.md)。从 GitHub PR 或 GitLab MR 读取最少事实。队列、批准或版本未知时先补证据，再决定能否交付。
-- [验证与分发](tests/README.md)。同一套技能支持两种插件格式和单独复制。提供 40 个[决策场景](evals/README.md)，以及从定位到回归的[双会话练习](examples/resume.md)。
+- [验证与分发](tests/README.md)。同一套技能支持两种插件格式和单独复制。提供 44 个[决策场景](evals/README.md)，以及从定位到回归的[双会话练习](examples/resume.md)。
 
 无需常驻服务或专用 CLI。可选脚本使用 Python 3.11+ 标准库，路径和私有状态检查面向 macOS、Linux。没有脚本时按技能说明核对，在对话中交接。具体覆盖范围见[兼容性和升级说明](docs/installation.md)。
 

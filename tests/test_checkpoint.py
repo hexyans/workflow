@@ -1,5 +1,6 @@
 """Exercise checkpoint persistence across processes with disposable projects."""
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -81,6 +82,50 @@ class Checkpoints(unittest.TestCase):
         self.store.chmod(0o755)
         self.call("list", status=2)
 
+    def test_case_aliases_follow_directory_identity(self):
+        actual = self.root / "Demo"
+        actual.mkdir()
+        alias = self.base / "PROJECT" / "demo"
+        alias.mkdir(parents=True, exist_ok=True)
+        self.root = alias
+        saved = self.call("save")
+        self.root = actual
+        if not actual.samefile(alias):
+            self.assertEqual(self.call("list"), {"tasks": []})
+            self.call("load", status=1)
+            self.assertNotEqual(self.call("save")["project"], saved["project"])
+            return
+
+        self.assertEqual([item["task"] for item in self.call("list")["tasks"]], ["search"])
+        self.assertEqual(self.call("load"), saved)
+        self.call("save", status=1)
+        updated = self.call("save", revision=1, event="pause")
+        self.root = alias
+        self.assertEqual(self.call("load"), updated)
+        self.assertEqual(self.call("list")["tasks"][0]["revision"], 2)
+        self.assertEqual(len(list(self.store.glob("*.json"))), 1)
+
+    def test_v1_record_remains_bound_to_original_path_and_directory(self):
+        info = self.root.stat()
+        identity = f"{info.st_dev}:{info.st_ino}:{self.root}"
+        project = hashlib.sha256(os.fsencode(identity)).hexdigest()
+        record = dict(schema=1, project=project, task="search", revision=1, event="phase",
+                      head=None, saved_at=1, summary=SUMMARY)
+        self.store.mkdir(mode=0o700)
+        path = self.store / f"{project}-search.json"
+        path.write_text(json.dumps(record))
+        path.chmod(0o600)
+        self.assertEqual(self.call("load"), dict(record, stale=None))
+        self.call("save", revision=1)
+        original = self.root
+        self.root = original.rename(self.base / "moved")
+        self.call("load", status=1)
+        self.root = original
+        self.root.mkdir()
+        self.assertEqual(self.call("list"), {"tasks": []})
+        self.call("load", status=1)
+        self.assertNotEqual(self.call("save")["project"], project)
+
     def test_competing_writers_cannot_lose_update(self):
         self.call("save")
         def writer():
@@ -125,9 +170,48 @@ class Checkpoints(unittest.TestCase):
         for text in ("truncated", json.dumps(dict(original, revision=True)),
                      json.dumps(dict(original, task="swapped"))):
             record.write_text(text)
+            self.assertEqual(self.call("list", status=3), {
+                "tasks": [], "incomplete": True, "warnings": [{"code": "invalid_record", "count": 1}],
+            })
             self.call("load", status=2)
             self.call("save", revision=1, status=2)
             self.assertEqual(record.read_text(), text)
+
+    def test_list_preserves_valid_tasks_and_redacts_corruption(self):
+        self.call("save", task="closed", event="complete")
+        self.call("save", task="valid")
+        expected = self.call("list")["tasks"]
+        for task, data in (
+            ("a", b'{"secret":"sensitive"'),
+            ("b", b"\xff"),
+            ("c", b"[" * 2000 + b"]" * 2000),
+            ("z", None),
+        ):
+            saved = self.call("save", task=task)
+            path = self.store / f'{saved["project"]}-{task}.json'
+            if data is None:
+                record = json.loads(path.read_text())
+                record["summary"]["phase"] = "token=sensitive"
+                data = json.dumps(record).encode()
+            path.write_bytes(data)
+        result = subprocess.run(self.command("list"), capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 3)
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(json.loads(result.stdout), {
+            "tasks": expected, "incomplete": True, "warnings": [{"code": "invalid_record", "count": 4}],
+        })
+
+    def test_unsafe_files_abort_even_when_other_records_are_corrupt(self):
+        self.call("save", task="a")
+        bad, = self.store.glob("*.json")
+        bad.write_text("truncated")
+        self.call("save", task="b")
+        unsafe, = self.store.glob("*-b.json")
+        unsafe.chmod(0o644)
+        self.assertEqual(self.call("list", status=2), {"error": "invalid_input_or_storage"})
+        unsafe.chmod(0o600)
+        (self.base / "hardlink").hardlink_to(unsafe)
+        self.assertEqual(self.call("list", status=2), {"error": "invalid_input_or_storage"})
 
     def test_refuse_unsafe_paths(self):
         for task in ("../bad", ".", "", "foo/bar", "name\n"):

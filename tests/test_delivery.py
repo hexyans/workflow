@@ -13,6 +13,13 @@ SCRIPT = SKILL / "scripts/check_delivery.py"
 def push():
     return {
         "action": "push",
+        "push_target": {
+            "ref": "refs/heads/codex/feature",
+            "task_ref": "refs/heads/codex/feature",
+            "default_ref": "refs/heads/main",
+            "base_ref": "refs/heads/integration",
+            "protected": False,
+        },
         "boundary": "ready",
         "authorized_now": True,
         "effects_covered": True,
@@ -56,7 +63,41 @@ class Delivery(unittest.TestCase):
         push_example = instructions.split("<<'JSON'\n", 1)[1].split("\nJSON", 1)[0]
         queue_example = instructions.split("```json\n", 1)[1].split("\n```", 1)[0]
         self.check(push_example, 1, "auto_merge")
+        self.check({**json.loads(push_example), "auto_merge": False}, 0)
         self.check(queue_example, 0)
+
+    def test_push_requires_known_destination_and_branch_policy(self):
+        facts = push()
+        target = facts.pop("push_target")
+        self.check(facts, 1, "push_target")
+        for missing in target:
+            incomplete = target.copy()
+            del incomplete[missing]
+            self.check({**facts, "push_target": incomplete}, 1, "push_target")
+        for value in (None, [], "task", dict(target, extra=True),
+                      dict(target, protected=0), dict(target, protected=None)):
+            self.check({**facts, "push_target": value}, 1, "push_target")
+
+    def test_push_cannot_target_default_or_review_base_even_if_called_a_task(self):
+        for boundary in ("pr", "ready", "merge"):
+            facts = {**push(), "boundary": boundary}
+            target = facts["push_target"]
+            self.check(facts, 0)
+            for ref in ("refs/heads/main", "refs/heads/MAIN", "refs/heads/integration"):
+                blocked = dict(target, ref=ref, task_ref=ref)
+                self.check({**facts, "push_target": blocked}, 1, "push_target")
+            trunk = "refs/heads/trunk"
+            self.check({**facts, "push_target": dict(target, ref=trunk, default_ref=trunk,
+                                                      task_ref=trunk)}, 1, "push_target")
+
+    def test_push_rejects_mismatched_protected_and_ambiguous_refs(self):
+        target = push()["push_target"]
+        for changes in ({"ref": "refs/heads/unrelated"}, {"protected": True},
+                        {"default_ref": None}, {"base_ref": "main"}):
+            self.check({**push(), "push_target": {**target, **changes}}, 1, "push_target")
+        for ref in ("main", "refs/tags/v1", "refs/heads/", "refs/heads/*", "refs/heads/x:y",
+                    "refs/heads/foo..bar", "refs/heads/a/.b", "refs/heads/a.lock", "refs/heads/a b"):
+            self.check({**push(), "push_target": dict(target, task_ref=ref, ref=ref)}, 1, "push_target")
 
     def test_boundaries(self):
         for boundary in ("query", "local", "prepare", "cancelled", "unknown"):
@@ -121,6 +162,35 @@ class Delivery(unittest.TestCase):
         self.check({**merge(), "independent": {"passed": True}}, 1, "independent")
         self.check({**merge(), "independent": {**merge()["independent"], "passed": False}},
                    1, "independent")
+
+    def test_optional_past_approval_does_not_require_review_again(self):
+        for action in ("enqueue", "merge"):
+            facts = {**merge(), "action": action}
+            for key in ("base", "head"):
+                old = {**facts["independent"], key: "c" * 40}
+                self.check({**facts, "user_review": old}, 0)
+                self.check({**facts, "user_review": old, "user_review_required": False}, 0)
+                self.check({**facts, "user_review": old, "independent": old}, 1, "independent")
+                self.check({**facts, "user_review": old, "platform_ready": False}, 1, "platform_ready")
+                self.check({**facts, "user_review": dict(old, passed=False)}, 1, "user_review")
+
+    def test_project_review_policy_and_sensitive_changes_require_current_pair(self):
+        for key in ("permissions_changed", "persistence_changed", "user_review_required"):
+            facts = {**merge(), "user_review_required": False, key: True}
+            self.check(facts, 1, "user_review")
+            current = facts["independent"]
+            self.check({**facts, "user_review": current}, 0)
+            old = dict(current, base="c" * 40)
+            self.check({**facts, "user_review": old}, 1, "user_review")
+        for value in (None, 0, "false"):
+            self.check({**merge(), "user_review_required": value}, 1, "user_review_required")
+
+    def test_malformed_optional_review_never_counts_as_historical_approval(self):
+        review = merge()["independent"]
+        for data in (None, {}, dict(review, passed=1), dict(review, base="bad"),
+                     dict(review, head="z" * 40), dict(review, base=review["head"]),
+                     dict(review, head="c" * 64), dict(review, revoked=True)):
+            self.check({**merge(), "user_review": data}, 1, "user_review")
 
     def test_explicit_user_rejection_is_never_ignored(self):
         facts = merge()

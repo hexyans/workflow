@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="414" height="636" viewBox="-23 -18 414 636" lang="zh-CN">
+  <title>Workflow 项目目录树</title>
+  <desc>仓库根目录及 skills 下的十个技能。</desc>
+  <style>
+    text { font: 15.5px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; fill: #27292d; }
+    .root { font-size: 16px; font-weight: 600; }
+    .note { font-size: 14px; text-anchor: end; fill: #646974; }
+    @media (max-width: 350px) {
+      text, .root { font-size: 17px; }
+      .note { font-size: 15.5px; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="tab" x2="0" y2="1">
+      <stop stop-color="#77d8ff"/>
+      <stop offset=".6" stop-color="#1e9ae5"/>
+      <stop offset="1" stop-color="#2588d9"/>
+    </linearGradient>
+    <linearGradient id="front" x2="0" y2="1">
+      <stop stop-color="#83d9ff"/>
+      <stop offset=".5" stop-color="#57bafa"/>
+      <stop offset="1" stop-color="#389df1"/>
+    </linearGradient>
+    <g id="folder">
+      <path fill="url(#tab)" stroke="#037fcb" stroke-opacity=".28" stroke-width=".6" d="M0 6V-6a2.5 2.5 0 0 1 2.5-2.5H7c1.8 0 2.3 2.5 4.3 2.5h8.2A2.5 2.5 0 0 1 22-3.5V6Z"/>
+      <rect x="1" y="-4.5" width="20" height="7" rx="1.5" fill="#dbf3ff"/>
+      <rect y="-3.3" width="22" height="12.5" rx="2.5" fill="#1c71bb" opacity=".22"/>
+      <rect y="-3.6" width="22" height="12" rx="2.4" fill="url(#front)" stroke="#2381d1" stroke-width=".4" stroke-opacity=".42"/>
+      <path d="M2-3.1H20" stroke="white" stroke-opacity=".5" stroke-width=".6"/>
+    </g>
+    <g id="directory">
+      <path d="M-23 0H-7" stroke="#c7ccd2"/>
+      <use href="#folder"/>
+    </g>
+  </defs>
+  <g stroke="#c7ccd2" fill="none">
+    <path d="M12.5 23V584.5H28.5 M46.5 222V459.5H62.5"/>
+    <path d="M12.5 509.5H28.5 M12.5 534.5H28.5 M12.5 559.5H28.5"/>
+  </g>
+  <use href="#folder" transform="translate(1.5 9.5)"/>
+  <text x="32" y="15" class="root">workflow</text>
+  <use href="#directory" x="35.5" y="34.5"/><text x="66" y="40">.agents</text>
+  <text x="366" y="40" class="note">插件市场</text>
+  <use href="#directory" x="35.5" y="59.5"/><text x="66" y="65">.claude-plugin</text>
+  <text x="366" y="65" class="note">Claude Code 插件</text>
+  <use href="#directory" x="35.5" y="84.5"/><text x="66" y="90">.codex-plugin</text>
+  <text x="366" y="90" class="note">Codex 插件</text>
+  <use href="#directory" x="35.5" y="109.5"/><text x="66" y="115">.github</text>
+  <text x="366" y="115" class="note">持续集成</text>
+  <use href="#directory" x="35.5" y="134.5"/><text x="66" y="140">docs</text>
+  <text x="366" y="140" class="note">使用文档</text>
+  <use href="#directory" x="35.5" y="159.5"/><text x="66" y="165">evals</text>
+  <text x="366" y="165" class="note">行为评估</text>
+  <use href="#directory" x="35.5" y="184.5"/><text x="66" y="190">examples</text>
+  <text x="366" y="190" class="note">使用示例</text>
+  <use href="#directory" x="35.5" y="209.5"/><text x="66" y="215">skills</text>
+  <text x="366" y="215" class="note">开发技能</text>
+  <use href="#directory" x="69.5" y="234.5"/><text x="100" y="240">workflow-develop</text>
+  <text x="366" y="240" class="note">日常开发</text>
+  <use href="#directory" x="69.5" y="259.5"/><text x="100" y="265">workflow-specify</text>
+  <text x="366" y="265" class="note">需求澄清</text>
+  <use href="#directory" x="69.5" y="284.5"/><text x="100" y="290">workflow-design</text>
+  <text x="366" y="290" class="note">技术设计</text>
+  <use href="#directory" x="69.5" y="309.5"/><text x="100" y="315">workflow-plan</text>
+  <text x="366" y="315" class="note">任务拆分</text>
+  <use href="#directory" x="69.5" y="334.5"/><text x="100" y="340">workflow-implement</text>
+  <text x="366" y="340" class="note">编码实现</text>
+  <use href="#directory" x="69.5" y="359.5"/><text x="100" y="365">workflow-diagnose</text>
+  <text x="366" y="365" class="note">问题排查</text>
+  <use href="#directory" x="69.5" y="384.5"/><text x="100" y="390">workflow-verify</text>
+  <text x="366" y="390" class="note">验收检查</text>
+  <use href="#directory" x="69.5" y="409.5"/><text x="100" y="415">workflow-deliver</text>
+  <text x="366" y="415" class="note">代码交付</text>
+  <use href="#directory" x="69.5" y="434.5"/><text x="100" y="440">workflow-setup</text>
+  <text x="366" y="440" class="note">项目配置</text>
+  <use href="#folder" x="69.5" y="459.5"/><text x="100" y="465">workflow-handoff</text>
+  <text x="366" y="465" class="note">会话交接</text>
+  <use href="#directory" x="35.5" y="484.5"/><text x="66" y="490">tests</text>
+  <text x="366" y="490" class="note">自动化测试</text>
+  <text x="36" y="515">.gitignore</text>
+  <text x="366" y="515" class="note">忽略规则</text>
+  <text x="36" y="540">LICENSE</text>
+  <text x="366" y="540" class="note">开源许可</text>
+  <text x="36" y="565">README.en.md</text>
+  <text x="366" y="565" class="note">英文说明</text>
+  <text x="36" y="590">README.md</text>
+  <text x="366" y="590" class="note">中文说明</text>
+</svg>

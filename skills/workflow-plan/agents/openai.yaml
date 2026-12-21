@@ -1,0 +1,3 @@
+interface:
+  display_name: "Workflow · 实施计划"
+  short_description: "拆分可验证的开发任务，标明代码范围、复用点、依赖和影响"

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Workflow · 开发协调"
+  short_description: "按需求与风险选择最短开发路径，协调验收、实现和获授权的交付"

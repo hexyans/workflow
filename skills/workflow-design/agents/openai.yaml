@@ -1,0 +1,3 @@
+interface:
+  display_name: "Workflow · 技术设计"
+  short_description: "从现有架构和验收条件设计模块分工、数据流、接口和验证方式"

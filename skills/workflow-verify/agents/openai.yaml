@@ -1,0 +1,3 @@
+interface:
+  display_name: "Workflow · 验收与审查"
+  short_description: "逐项核实真实行为与测试证据，识别漏测并协调独立审查"

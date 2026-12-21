@@ -1,0 +1,3 @@
+interface:
+  display_name: "Workflow · 故障诊断"
+  short_description: "结合复现条件、近期变化和对照实验定位故障，避免反复试改"

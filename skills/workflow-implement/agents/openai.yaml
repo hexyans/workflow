@@ -1,0 +1,3 @@
+interface:
+  display_name: "Workflow · 小步实现"
+  short_description: "在约定范围内从失败用例开始，逐步实现需求并验证保留行为"

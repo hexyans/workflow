@@ -1,0 +1,3 @@
+interface:
+  display_name: "Workflow · 版本交付"
+  short_description: "按授权跟进任务分支、代码评审和持续集成，核实合并及安装结果"

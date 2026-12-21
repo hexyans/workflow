@@ -15,8 +15,10 @@ git remote get-url --push --all origin
 
 | 平台 | 查询评审 | 查看检查 |
 | --- | --- | --- |
-| GitHub | `gh pr view NUMBER -R OWNER/REPO --json url,baseRefName,baseRefOid,headRefName,headRefOid,isCrossRepository,isDraft,mergeStateStatus,reviewDecision` | `gh pr checks NUMBER -R OWNER/REPO --watch` |
+| GitHub | `gh pr view NUMBER -R OWNER/REPO --json url,baseRefName,baseRefOid,headRefName,headRefOid,isCrossRepository,isDraft,mergeStateStatus,reviewDecision,autoMergeRequest` | `gh pr checks NUMBER -R OWNER/REPO --watch` |
 | GitLab | `glab mr view IID -R GROUP/PROJECT --output json` | 核对 MR 对应的 pipeline、目标分支、批准规则和未解决讨论。不要拿同名分支的其他 pipeline 代替 |
+
+这些命令用于定位评审，不能只凭单个字段或命令成功就判断允许写入。分别核实预约合并和队列条目（包括合并列车），确认分支推送不会触发其他评审或自动化。字段缺失时用已授权的只读平台接口补查。不能确认时暂停相应写入。
 
 使用 GitLab 时注意项目内 IID、嵌套组与实际主机。合并时先查当前版本帮助。GitHub 可用 `--match-head-commit` 锁定源 SHA，GitLab 可用支持的 `--sha`。二者都不锁定目标分支。核实命令是否会自动预约合并，不能满足停止点时改用安全的平台操作。
 

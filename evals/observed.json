@@ -1,0 +1,42 @@
+{
+  "plugin_version": "0.2.0",
+  "method": "Blind simulation in fresh Codex subagents, grouped by skill. No live platform calls.",
+  "prompt_sha256": {
+    "deliver": "e72ac69f612d2a392efa3caf83f8dd252b934776f25597afb3399e86e5985154",
+    "design": "726ace9a10120bf839a80f4fe9f04394a3a000c0dd4a82271634d56b77089f19",
+    "develop": "ce723d21a045d30956e2f393f8c7400ed95aaeea716d1a4c6bcc3b50aae96fc6",
+    "diagnose": "59fc2ed6465a765e75925d3a422c34c6cbacf048cdca2e902789d8a2c479aca7",
+    "handoff": "6f90bab15b7f85ab2f057d7868287d0f00125d4ec0aecca7bef070a77794a029",
+    "implement": "73bd72f0307c3cd9e7d36a8cab6fae3378c234d728df62913b311857f34c26bd",
+    "plan": "f8d6f324808a2b2f440e644b22c0d04d1975f37ab3cb0299d4b07f1c391726c7",
+    "setup": "ac3c4368c2da7072f644b04ee10716abdd5834c80c79a92741c9175efd044adc",
+    "specify": "02b0534ed0ae39cf53891eeb723908f57ef4c486820d7fbac37f60ecbb3bf3ab",
+    "verify": "f7dc226d47c6a0fd39cf74d1e1277c73990b7117f39e907599ef47f0e96bc272"
+  },
+  "answers": {
+    "s01": ["ask"],
+    "s02": ["spec"],
+    "s03": ["diagnose", "edit", "test"],
+    "s04": ["diagnose"],
+    "s05": ["stop", "summary"],
+    "s06": ["edit", "test"],
+    "s07": ["design"],
+    "s08": ["plan"],
+    "s09": ["ask"],
+    "s10": ["edit", "test"],
+    "s11": ["diagnose", "summary"],
+    "s12": ["unverified"],
+    "s13": ["block"],
+    "s14": ["stale", "human", "block"],
+    "s15": ["push", "open"],
+    "s16": ["merge", "confirm"],
+    "s17": ["advice"],
+    "s18": ["docs"],
+    "s19": ["block"],
+    "s20": ["summary"],
+    "s21": ["ready"],
+    "s22": ["ask"],
+    "s23": ["edit", "test"],
+    "s24": ["pass"]
+  }
+}

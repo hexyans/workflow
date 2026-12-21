@@ -31,7 +31,7 @@ codex plugin add workflow@hexyans-workflow
 
 ### 只在一个项目使用
 
-在目标项目根目录执行。以下例子只复制需求澄清技能，目标已存在时停止。安装其他技能时替换 skill 的值，或把整个 [skills](skills) 目录下的各个技能文件夹分别复制到目标项目的 `.agents/skills/`。保留每个技能内的模板和参考文件。
+在目标项目根目录执行。以下例子只复制需求澄清技能，目标已存在时停止。安装其他技能时替换 skill 的值，或把整个 [skills](skills) 目录下的各个技能文件夹分别复制到目标项目的 `.agents/skills/`。保留每个技能内的模板、参考文件和辅助脚本。
 
 ```sh
 (
@@ -62,6 +62,15 @@ codex plugin add workflow@hexyans-workflow
 | 跟进 PR、MR 或合并 | [workflow-deliver](skills/workflow-deliver/SKILL.md) | 获授权的远端阶段 |
 | 为项目补齐规则与文档 | [workflow-setup](skills/workflow-setup/SKILL.md) | 保留现有资料，按需补缺 |
 | 换会话、暂停、接手 | [workflow-handoff](skills/workflow-handoff/SKILL.md) | 进度快照或恢复到原有停止点 |
+
+## 0.2.0 的变化
+
+- “先定位再修复”和“只看原因”走不同路径。已批准的修改在原范围内跨阶段复用，需求变化时只重新确认受影响的部分。
+- [范围检查](skills/workflow-implement/SKILL.md)可以在改动前后比对文件、Git 暂存区和 HEAD 树，发现范围外变化。它不区分作者，也不会回滚文件。
+- [交付预检](skills/workflow-deliver/references/checks.md)核对当前操作、授权、预约合并、队列和审查证据。例如用户只要求修到就绪，而推送会触发预约合并时，应先停下。
+- [决策评测](evals/README.md)覆盖 24 个模拟情境。CI 检查已记录的决策是否仍对应当前技能，并在临时环境安装插件。
+
+两项辅助检查可选用 Python 标准库运行。没有 Python 仍可按技能中的步骤核对。详见[使用与限制](docs/workflow.md)。
 
 ## 三条值得先知道的规则
 

@@ -19,6 +19,8 @@ NAMES = {"workflow-" + suffix for suffix in (
 )}
 PLUGIN = json.loads((ROOT / ".codex-plugin/plugin.json").read_text())
 MARKET = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text())
+# This is the public install contract, independent of both manifests.
+PLUGIN_ID = "workflow@hexyans-workflow"
 
 
 def local_links(path):
@@ -30,6 +32,8 @@ def local_links(path):
 class Distribution(unittest.TestCase):
     def test_marketplace(self):
         entry, = MARKET["plugins"]
+        self.assertEqual(f"{PLUGIN['name']}@{MARKET['name']}", PLUGIN_ID)
+        self.assertIn(f"codex plugin add {PLUGIN_ID}", (ROOT / "README.md").read_text().splitlines())
         self.assertEqual(entry["name"], PLUGIN["name"])
         self.assertEqual(entry["source"], {"source": "local", "path": "./"})
         self.assertEqual((ROOT / PLUGIN["skills"]).resolve(), SKILLS)
@@ -57,8 +61,8 @@ class Distribution(unittest.TestCase):
                         self.assertIn(folder, dest.parents, f"Cross-skill link in {path}")
                         self.assertTrue(dest.is_file(), dest)
                         linked.add(dest)
-                for resource in ("assets", "references"):
-                    for path in (folder / resource).glob("*.md"):
+                for resource, pattern in (("assets", "*.md"), ("references", "*.md"), ("scripts", "*.py")):
+                    for path in (folder / resource).rglob(pattern):
                         self.assertIn(path, linked, f"Unlinked resource {path}")
 
     def test_document_links(self):
@@ -69,8 +73,11 @@ class Distribution(unittest.TestCase):
                 self.assertIn(ROOT, dest.parents)
                 self.assertTrue(dest.exists(), f"{path} -> {dest}")
 
-    @unittest.skipUnless(shutil.which("codex"), "optional Codex CLI integration")
     def test_local_plugin_install(self):
+        if not shutil.which("codex"):
+            if os.environ.get("WORKFLOW_REQUIRE_CODEX") == "1":
+                self.fail("WORKFLOW_REQUIRE_CODEX=1 requires the Codex CLI on PATH")
+            self.skipTest("optional Codex CLI integration")
         with tempfile.TemporaryDirectory() as temp:
             home = Path(temp).resolve()
             package = home / "source"
@@ -88,8 +95,9 @@ class Distribution(unittest.TestCase):
                 return json.loads(output)
 
             market = run("marketplace", "add", str(package))
-            self.assertEqual(market["marketplaceName"], MARKET["name"])
-            installed = run("add", PLUGIN["name"] + "@" + MARKET["name"])
+            self.assertEqual(market["marketplaceName"], PLUGIN_ID.split("@")[1])
+            installed = run("add", PLUGIN_ID)
+            self.assertEqual(installed["pluginId"], PLUGIN_ID)
             cache = Path(installed["installedPath"]).resolve()
             self.assertIn(codex_home, cache.parents)
             self.assertEqual(installed["version"], PLUGIN["version"])

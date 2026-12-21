@@ -1,6 +1,6 @@
 ---
 name: workflow-design
-description: 为已知功能和验收条件制定轻量技术设计，比较技术选型，明确模块边界、数据流、接口、风险和验证方式。适用于写代码之前的架构决策或现有系统改造分析。
+description: 为已知功能和验收条件制定轻量技术设计，比较技术选型，明确模块边界、数据流、接口、风险和验证方式。适用于写代码之前的架构决策或现有系统改造分析。 Design a lightweight architecture for an agreed feature before implementation.
 ---
 
 # 设计能被验收的最小方案

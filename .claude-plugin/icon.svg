@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Workflow">
+  <rect width="128" height="128" rx="27" fill="#12233a"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="10">
+    <path stroke="#9ecbff" d="M31 36v53a8 8 0 0 0 8 8h17M31 65h15c18 0 11-34 30-34h20"/>
+    <circle cx="31" cy="32" r="10" fill="#12233a" stroke="#9ecbff"/>
+    <path stroke="#65ecc0" d="m72 88 11 11 23-27"/>
+  </g>
+</svg>

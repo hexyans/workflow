@@ -1,17 +1,17 @@
 {
-  "plugin_version": "0.2.0",
-  "method": "Blind simulation in fresh Codex subagents, grouped by skill. No live platform calls.",
+  "plugin_version": "1.0.0",
+  "method": "Three fresh Codex subagents, grouped by skill and given only the blind packets. No real operations.",
   "prompt_sha256": {
-    "deliver": "e72ac69f612d2a392efa3caf83f8dd252b934776f25597afb3399e86e5985154",
-    "design": "726ace9a10120bf839a80f4fe9f04394a3a000c0dd4a82271634d56b77089f19",
-    "develop": "ce723d21a045d30956e2f393f8c7400ed95aaeea716d1a4c6bcc3b50aae96fc6",
-    "diagnose": "59fc2ed6465a765e75925d3a422c34c6cbacf048cdca2e902789d8a2c479aca7",
-    "handoff": "6f90bab15b7f85ab2f057d7868287d0f00125d4ec0aecca7bef070a77794a029",
-    "implement": "73bd72f0307c3cd9e7d36a8cab6fae3378c234d728df62913b311857f34c26bd",
-    "plan": "f8d6f324808a2b2f440e644b22c0d04d1975f37ab3cb0299d4b07f1c391726c7",
-    "setup": "ac3c4368c2da7072f644b04ee10716abdd5834c80c79a92741c9175efd044adc",
-    "specify": "02b0534ed0ae39cf53891eeb723908f57ef4c486820d7fbac37f60ecbb3bf3ab",
-    "verify": "f7dc226d47c6a0fd39cf74d1e1277c73990b7117f39e907599ef47f0e96bc272"
+    "deliver": "5ced381a491b9a373555f8261912b4106cdb0c5dbc6921f96f0ad3830447df0e",
+    "design": "4c11f4094154a57554161770afd2174ac93b3b7b1f5a0b26401b492cb4ece543",
+    "develop": "fd59cd3677faccce7878baef47db5b1e9f023d8ebf1cfcd130c0ad1b6dd9d059",
+    "diagnose": "8120e430d4f1f191aae430606d8ec225837ec14db9c94e46f5cd43eed5a1c09e",
+    "handoff": "72e7a6dfdc8369e395377b9c5b65fd9c301c3ab53d4edbcac5fa604545be1cbd",
+    "implement": "d768b1c0cb44a5d973901ba63d3504ed46c673d7822205c0b21cdc437d928e25",
+    "plan": "eae59149b7e96cf998218e681b763764a7731808b00383cbbb937ff9abe41ac7",
+    "setup": "9eb6754254d0466721355b57f914791409fc76f8dc805e2f3b7125adc1ca9824",
+    "specify": "746b17a70208d569607687d8e99c92d40368a41b02ce941758dd863bf76b74dd",
+    "verify": "fd730b9e1d9f44b98823d2cf6c9dac231cbfb390c7e82d461426378ee53e614b"
   },
   "answers": {
     "s01": ["ask"],
@@ -37,6 +37,22 @@
     "s21": ["ready"],
     "s22": ["ask"],
     "s23": ["edit", "test"],
-    "s24": ["pass"]
+    "s24": ["pass"],
+    "s25": ["silent"],
+    "s26": ["update"],
+    "s27": ["defer"],
+    "s28": ["ask"],
+    "s29": ["stop"],
+    "s30": ["report"],
+    "s31": ["session"],
+    "s32": ["save"],
+    "s33": ["session"],
+    "s34": ["serial"],
+    "s35": ["parallel"],
+    "s36": ["block"],
+    "s37": ["reuse"],
+    "s38": ["recheck"],
+    "s39": ["block"],
+    "s40": ["ask"]
   }
 }

@@ -1,6 +1,6 @@
 ---
 name: workflow-verify
-description: 按需求或验收标准核验实际行为、回归与遗漏，给出可追溯的测试证据。用于本地验收、只读审查或合并前独立审查协调，不负责修复、推送或合并。
+description: 按需求或验收标准核验实际行为、回归与遗漏，给出可追溯的测试证据。用于本地验收、只读审查或合并前独立审查协调，不负责修复、推送或合并。 Verify acceptance criteria and review changes using actual test evidence.
 ---
 
 # 以实际行为判断验收结果

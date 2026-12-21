@@ -1,5 +1,6 @@
 """End-to-end checks for the standalone, read-only scope comparison tool."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -16,6 +17,8 @@ class ScopeTest(unittest.TestCase):
         self.addCleanup(home.cleanup)
         self.root = Path(home.name) / "project"
         self.root.mkdir()
+        self.git_env = {"PATH": os.environ["PATH"], "HOME": str(self.root.parent),
+                        "GIT_CONFIG_NOSYSTEM": "1"}
         self.baseline = self.root.parent / "scope.json"
 
     def tool(self, command, *options, status=0):
@@ -28,7 +31,8 @@ class ScopeTest(unittest.TestCase):
             return json.loads(result.stdout)
 
     def git(self, *args):
-        subprocess.run(["git", "-C", self.root, *args], check=True, capture_output=True)
+        subprocess.run(["git", "-C", self.root, *args], env=self.git_env,
+                       check=True, capture_output=True)
 
     def test_allow_exact_or_subtree_and_detect_changed_dirty_file(self):
         self.git("init")
@@ -134,6 +138,12 @@ class ScopeTest(unittest.TestCase):
     def test_invalid_path_settings(self):
         for path in ("", ".", "./", "..", "/tmp", "src/../other", ".git/"):
             self.tool("snapshot", "--allow", path, status=2)
+        alias = self.root.parent / "PROJECT"
+        if not alias.exists():
+            alias.symlink_to(self.root, target_is_directory=True)
+        self.baseline = alias / "alias-baseline"
+        self.tool("snapshot", "--allow", "other", status=2)
+        self.assertFalse(self.baseline.exists())
         self.baseline = self.root / "inside"
         self.tool("snapshot", "--allow", "other", status=2)
         self.assertFalse(self.baseline.exists())

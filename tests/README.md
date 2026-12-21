@@ -17,12 +17,26 @@ python3 -m venv .venv
 | 测试 | 验证内容 |
 | --- | --- |
 | [分发](test_distribution.py) | 市场和插件标识、资源引用、链接、隔离安装 |
+| [偏好](test_preferences.py) 和[注意力评估](test_attention.py) | 优先级、非法配置、风险不可静默、重复问题和漏停 |
+| [本机检查点](test_checkpoint.py) | 跨进程存取、同时写入、状态损坏、目录隔离、失效和完成 |
+| [任务调度](test_batches.py) | 前置、资源、路径别名、名额与失联后的写入保护 |
+| [远端快照](test_review_snapshot.py) | GitHub 和 GitLab 版本、历史预约、跨仓库、未知字段与最少输出 |
 | [交付](test_delivery.py) | 对照合成事实运行预检，覆盖授权收窄、旧审批、预约合并、入队、权限和数据写入 |
 | [范围](test_scope.py) | 临时 Git 和非 Git 项目，覆盖原有改动、暂存、删除、重命名、符号链接、排除项和异常基线 |
 | [开发练习](test_search.py) | 以正确与有缺陷的实现、缺失的回归用例和范围外文件验证判据 |
-| [决策评测](test_evals.py) | 回放 24 项独立试用记录，检查旧输入、遗漏题目和越界动作。重新试用按[盲测方法](../evals/README.md)进行 |
+| [决策评测](test_evals.py) | 回放 40 项独立试用记录，检查旧输入、遗漏题目和越界动作。重新试用按[盲测方法](../evals/README.md)进行 |
+
+## 额外的安装验收
+
+已具备本地可信的 Claude Code 和 skills CLI 时，可单独执行[安装验收](check_hosts.py)。两个参数指定对应的可执行文件路径。使用临时 HOME、临时项目与本地市场，检查复制后的所有资源。不会调用模型。该项独立于常规 CI。测试版本与边界见[兼容性记录](../docs/installation.md)。
+
+```sh
+python3 -B tests/check_hosts.py --claude "$(command -v claude)" --skills "$(command -v skills)"
+```
 
 ## 可复现的开发练习
+
+需要测试交接时，使用[双会话版本](../examples/resume.md)。下面的简化版本仅需一个会话。
 
 将有意保留缺陷的[搜索样例](scenarios/search)复制到临时目录。不要直接修复仓库中的样例。
 

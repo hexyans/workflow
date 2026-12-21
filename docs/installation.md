@@ -5,6 +5,7 @@
 ## 选择安装范围
 
 - 希望在不同仓库复用整套技能，采用 [Codex 插件安装](../README.md)。插件标识为 `workflow@hexyans-workflow`。
+- Claude Code 用户可在支持插件的会话中使用 [README 中的一步安装命令](../README.md)，或在终端执行 `claude plugin install workflow --marketplace hexyans/workflow`。使用同一插件标识。参见 [Claude Code 插件说明](https://code.claude.com/docs/en/plugins/manifest-reference)。
 - 团队只想在特定仓库使用部分能力，按 [Codex 技能发现规则](https://developers.openai.com/codex/skills/) 将完整技能目录放到项目的 `.agents/skills/`。若该目录受版本控制，提交前先确认是否需要团队共享。
 - 其他客户端按其 Agent Skills 目录规则导入。每个 [技能目录](../skills) 都带独立的 `SKILL.md`。可选的 `agents/openai.yaml` 只提供展示信息。
 
@@ -40,9 +41,28 @@
 
 新会话中试问 `$workflow-specify 只讨论需求。给已有列表加搜索，先列出还需要决定的行为。` 预期只得到问题和已经明确的内容。若没有出现技能，先核对文件路径、宿主支持和同名安装。
 
+## 1.0.0 兼容性记录
+
+| 环境 | 已经验证 | 尚未覆盖 |
+| --- | --- | --- |
+| Codex CLI 0.179.0 | 临时 HOME 加载市场、安装插件，核对版本及全部技能文件 | 不同桌面客户端的自动选技 |
+| Claude Code 2.1.353 | 本地市场与清单校验、隔离安装、启用状态、十个目录逐文件对比 | 登录后的模型调用、组织插件策略 |
+| skills 1.11.0 | 指定 Cursor 与 GitHub Copilot 为复制目标，检查项目内 `.agents/skills/` 的完整性 | 两个宿主实际发现、调用或委派技能 |
+| GitHub 和 GitLab | 只读抽查[真实 PR](https://github.com/cli/cli/pull/15389) 与[真实 MR](https://gitlab.com/gitlab-org/cli/-/merge_requests/4811) 的字段解析。前者用 gh，后者用连接器返回的 MR 字段 | glab 命令、远端写入、合并列车和审批操作未在示例仓库执行 |
+
+平台样本均已合并。GitLab 响应仍含历史预约标记，快照因此只在评审开放时解释该字段，且不从差异基准推断当前目标提交。未知项仍须补查。[复测命令](../tests/README.md)使用本地副本或合成快照，不需要访问第三方账号。
+
+## 从 0.2.0 升级与回退
+
+1. 1.0.0 合并了此前规划的偏好、恢复和并行协作改进。插件标识、十个技能名、默认平衡模式和仅本地交付边界保持不变。没有必需的数据迁移。既有项目无需初始化或生成新文件。
+2. 升级前记下来源提交并备份定制规则。更新整套插件或完整的单个技能目录，保留技能内的脚本依赖。新会话先用只读任务确认选择的是正确版本，再复查项目规则、自动合并权限与本机安装设置。
+3. 1.x 的[配置约定](../skills/workflow-develop/references/preferences.md)仅包含三个可选字段。不要加入令牌、授权、安装命令或其他未知键。若有同名异构文件，保留原文件，按会话约定工作。检查点使用独立的格式版本 1，不应手工修改版本号来绕过冲突。
+4. 回退时停止旧会话的写入，先导出必要的脱敏摘要，再用原先的完整副本替换本次安装。旧版本不会读取新偏好或自动接手检查点，须在对话中重新说明停止点。插件卸载不删除项目改动或本机任务摘要。
+
 ## 维护
 
-- 插件市场可用 `codex plugin marketplace upgrade hexyans-workflow` 刷新目录。按客户端提示检查已安装版本。若需要固定来源，在首次添加市场时用 `--ref` 指定已核实的 Git 引用。
+- Codex 插件市场可用 `codex plugin marketplace upgrade hexyans-workflow` 刷新目录。按客户端提示检查已安装版本。若需要固定来源，在首次添加市场时用 `--ref` 指定已核实的 Git 引用。
 - 要撤销用户级安装，先执行 `codex plugin remove workflow@hexyans-workflow`，不再需要该市场时再执行 `codex plugin marketplace remove hexyans-workflow`。
+- Claude Code 可用 `claude plugin list` 核对版本，`claude plugin update workflow@hexyans-workflow` 更新，`claude plugin uninstall workflow@hexyans-workflow` 移除。不同安装范围先核对本机命令帮助。
 - 手动复制的版本不会自动跟随上游。更新时先比较本地修改，保留自定义规则。移除时只处理本次复制且确认无其他修改的目录。
 - 插件或技能的移除不会删除项目文档、任务或历史提交。若要撤销曾由接入技能写入的规则，单独检查项目差异。

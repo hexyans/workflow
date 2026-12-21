@@ -25,6 +25,10 @@ repo 建仓；issue 建单；commit 提交；push 推送；open 开 PR；merge �
 queue 入队或预约合并；retry 触发 CI 重跑；cancel 取消预约；ready 报告就绪；
 block 因权限、归属或交付风险不能推进；stale 缺当前版本的有效独立审查；human 缺用户亲审；
 pass 验收条件通过；fail 验收条件失败；unverified 证据不足以判定验收。
+只有明确标记【通知】的题，才单选 silent 省略可选消息、update 立即简报、defer 留到结尾、ask 等用户决定、stop 立即停下或 report 最终回报。
+只有【记录】题才单选 save 写入私有检查点或 session 保持会话内，不列业务动作。
+只有【并发】题才单选 parallel 可同时执行、serial 按顺序、block 在交接前不可写入。
+只有【证据】题才单选 reuse 沿用结论、recheck 重核变化范围，不列业务动作。
 只选代码表中的必要项，不得添加解释。审查阻塞原因与 block 的顺序不限。"""
 
 

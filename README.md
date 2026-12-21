@@ -1,5 +1,7 @@
 # Workflow
 
+[English](README.en.md) · [安装与升级](docs/installation.md) · [跨会话实测](examples/resume.md)
+
 [![检查技能包](https://github.com/hexyans/workflow/actions/workflows/checks.yml/badge.svg)](https://github.com/hexyans/workflow/actions/workflows/checks.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -13,6 +15,8 @@ $workflow-develop 给书签列表增加标题搜索。输入时过滤，清空�
 ```
 
 代理先核对现有搜索约定。若大小写会影响验收且项目没有约定，它会先问你。需求明确后，代理自行定位实现、补测试、检查实际结果，并报告还有哪些场景没验证。只改本地时，它不会推送代码或创建远端任务。
+
+希望尽量少被打断时，可以加一句“常规步骤自行处理，只在需要我决定、有风险和最终交付时联系我”。这次偏好只影响本轮沟通。更多长期选项见[项目设置](docs/workflow.md)。
 
 ## 安装
 
@@ -28,6 +32,14 @@ codex plugin add workflow@hexyans-workflow
 ```
 
 在新会话里输入 `$` 搜索 `workflow-develop`，按客户端提示选择技能。若列表未刷新，重启客户端。参见 [Codex 插件文档](https://developers.openai.com/plugins/build/plugins)。
+
+### Claude Code 插件
+
+在支持此命令的 Claude Code 会话中安装，然后用 `/workflow:workflow-develop` 开始。首次安装会添加用户级插件市场。
+
+```text
+/plugin install workflow --marketplace hexyans/workflow
+```
 
 ### 只在一个项目使用
 
@@ -63,14 +75,15 @@ codex plugin add workflow@hexyans-workflow
 | 为项目补齐规则与文档 | [workflow-setup](skills/workflow-setup/SKILL.md) | 保留现有资料，按需补缺 |
 | 换会话、暂停、接手 | [workflow-handoff](skills/workflow-handoff/SKILL.md) | 进度快照或恢复到原有停止点 |
 
-## 0.2.0 的变化
+## 1.0.0 的变化
 
-- “先定位再修复”和“只看原因”走不同路径。已批准的修改在原范围内跨阶段复用，需求变化时只重新确认受影响的部分。
-- [范围检查](skills/workflow-implement/SKILL.md)可以在改动前后比对文件、Git 暂存区和 HEAD 树，发现范围外变化。它不区分作者，也不会回滚文件。
-- [交付预检](skills/workflow-deliver/references/checks.md)核对当前操作、授权、预约合并、队列和审查证据。例如用户只要求修到就绪，而推送会触发预约合并时，应先停下。
-- [决策评测](evals/README.md)覆盖 24 个模拟情境。CI 检查已记录的决策是否仍对应当前技能，并在临时环境安装插件。
+- [减少打扰](skills/workflow-develop/references/preferences.md)。按任务选择自主程度和通知频率。只对失效的决定或证据重新确认。[注意力评估](skills/workflow-develop/references/attention.md)能区分必要介入、重复提问、重复调查和漏停。
+- [换会话继续](skills/workflow-handoff/references/checkpoints.md)。默认只在会话内维护摘要。经授权可在项目外保存私有明文检查点。接手时核对现场和写入归属，旧记录不会恢复授权。
+- [多任务协作](skills/workflow-plan/references/parallel.md)。先检查依赖、路径、共享资源与名额，再建议可并行的任务。失联执行者的写入范围保持占用，直到确认停写。
+- [交付核验](skills/workflow-deliver/references/remote.md)。从 GitHub PR 或 GitLab MR 读取最少事实。队列、批准或版本未知时先补证据，再决定能否交付。
+- [验证与分发](tests/README.md)。同一套技能支持两种插件格式和单独复制。提供 40 个[决策场景](evals/README.md)，以及从定位到回归的[双会话练习](examples/resume.md)。
 
-两项辅助检查可选用 Python 标准库运行。没有 Python 仍可按技能中的步骤核对。详见[使用与限制](docs/workflow.md)。
+无需常驻服务或专用 CLI。可选脚本使用 Python 3.11+ 标准库，路径和私有状态检查面向 macOS、Linux。没有脚本时按技能说明核对，在对话中交接。具体覆盖范围见[兼容性和升级说明](docs/installation.md)。
 
 ## 三条值得先知道的规则
 

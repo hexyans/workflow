@@ -1,0 +1,8 @@
+{
+  "name": "hexyans-workflow",
+  "metadata": {"description": "Composable development skills for planning, testing and delivery."},
+  "owner": {"name": "hexyans"},
+  "plugins": [
+    {"name": "workflow", "source": "./", "description": "Acceptance-driven development skills"}
+  ]
+}

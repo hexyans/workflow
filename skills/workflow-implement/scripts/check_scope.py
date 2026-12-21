@@ -93,7 +93,8 @@ def run(args):
     require(root.is_dir() and not args.root.is_symlink(), "Select the actual project root")
     identity = [info.st_dev, info.st_ino]
     baseline = args.baseline
-    require(not baseline.is_symlink() and not baseline.resolve().is_relative_to(root),
+    parent = baseline.parent.resolve(strict=True)
+    require(not baseline.is_symlink() and not any(root.samefile(p) for p in (parent, *parent.parents)),
             "Choose a regular baseline file outside the project")
     if args.action == "snapshot":
         allowed = validate_paths(args.allow)

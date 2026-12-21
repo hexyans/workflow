@@ -22,6 +22,24 @@ git remote get-url --push --all origin
 
 使用 GitLab 时注意项目内 IID、嵌套组与实际主机。合并时先查当前版本帮助。GitHub 可用 `--match-head-commit` 锁定源 SHA，GitLab 可用支持的 `--sha`。二者都不锁定目标分支。核实命令是否会自动预约合并，不能满足停止点时改用安全的平台操作。
 
+## 可选的只读快照
+
+在技能目录内选择对应命令。只有左侧 CLI 联网，[快照脚本](../scripts/review_snapshot.py)离线读取单条 JSON，也可直接接收 GitLab 单条 MR API 的响应体。先确认 CLI 查询成功、主机正确且响应完整。避免记录原始响应。
+
+```sh
+gh pr view NUMBER -R OWNER/REPO --json number,url,state,baseRefOid,headRefOid,isDraft,isCrossRepository,autoMergeRequest |
+  python3 -B scripts/review_snapshot.py github
+
+glab mr view IID -R GROUP/PROJECT --output json |
+  python3 -B scripts/review_snapshot.py gitlab
+```
+
+脚本只保留项目路径、评审号、状态、草稿、跨仓库标志、版本和自动化信息。要求标准 HTTPS 评审链接与编号一致，嵌套组使用 GitLab 项目内 IID。输入无效时退出码为 2。退出码 0 仅表示解析成功。`null` 表示未知，项目路径和提交号仍按项目权限处理。
+
+- `base` 和 `head` 是响应中的版本。GitLab 的 `base` 始终未知，须另查目标分支最新提交。[GitLab MR 的 diff_refs](https://docs.gitlab.com/api/merge_requests/) 记录差异版本，`base_sha` 是共同祖先，`start_sha` 也不能当作实时目标。若 `sha` 与 `diff_refs.head_sha` 不一致，重新查询后再核实源提交。
+- 仅开放中的评审报告 `auto_merge`。GitHub 明确返回 `autoMergeRequest: null` 表示这条 PR 未显示预约，缺字段则未知。GitLab 读取 `merge_when_pipeline_succeeds`，已合并的 MR 仍可能保留历史标志。`queued` 始终未知。
+- 先核实项目、分支、关联评审与最新版本，再按[交付预检](checks.md)单独整理事实。禁止把快照直接传入预检。队列、自动化影响、授权、验收、独立审查和平台批准都要另查。遇到预约、排队或影响写入的未知项时停在只读阶段。
+
 ## 分派与意外中断
 
 - 优先使用项目提供的原子认领机制。没有时由单一协调者串行分派，用唯一任务分支和记录核对当前写入者。普通标签、评论和“很久没人更新”都不构成锁。多人认领且无法确定归属时停止写入。

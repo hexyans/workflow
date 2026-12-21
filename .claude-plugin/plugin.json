@@ -1,0 +1,8 @@
+{
+  "name": "workflow",
+  "version": "1.0.0",
+  "description": "Ten acceptance-driven skills for planning, coding, verification and delivery.",
+  "author": {"name": "hexyans"},
+  "repository": "https://github.com/hexyans/workflow",
+  "license": "MIT"
+}

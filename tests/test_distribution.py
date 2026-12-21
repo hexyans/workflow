@@ -40,6 +40,22 @@ class Distribution(unittest.TestCase):
         self.assertEqual(PLUGIN["license"], "MIT")
         self.assertEqual({p.name for p in SKILLS.iterdir() if p.is_dir()}, NAMES)
 
+    def test_claude_and_codex_ship_the_same_plugin(self):
+        manifest = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
+        market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+        entry, = market["plugins"]
+        self.assertEqual(f"{manifest['name']}@{market['name']}", PLUGIN_ID)
+        self.assertEqual(entry["source"], "./")
+        self.assertEqual(entry["name"], PLUGIN["name"])
+        for name in ("version", "license", "author", "repository"):
+            self.assertEqual(manifest[name], PLUGIN[name])
+        self.assertRegex(PLUGIN["version"], r"^[0-9]+[.][0-9]+[.][0-9]+$")
+        for path in ("README.md", "README.en.md"):
+            doc = (ROOT / path).read_text()
+            self.assertIn("/plugin install workflow --marketplace hexyans/workflow", doc)
+            self.assertIn(f"codex plugin add {PLUGIN_ID}", doc)
+            self.assertIn(PLUGIN["version"], doc)
+
     def test_skill_directories(self):
         for name in sorted(NAMES):
             with self.subTest(name=name):
@@ -51,6 +67,7 @@ class Distribution(unittest.TestCase):
                 self.assertRegex(name, r'^[a-z0-9]+(-[a-z0-9]+)*$')
                 self.assertLessEqual(len(name), 64)
                 self.assertTrue(0 < len(meta["description"].strip()) <= 1024)
+                self.assertRegex(meta["description"], r"[a-zA-Z]+ [a-zA-Z]+")
                 self.assertTrue(body.strip())
                 ui = yaml.safe_load((folder / "agents/openai.yaml").read_text())["interface"]
                 self.assertTrue(ui["display_name"].strip())

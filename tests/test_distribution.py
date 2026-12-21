@@ -78,7 +78,8 @@ class Distribution(unittest.TestCase):
             if os.environ.get("WORKFLOW_REQUIRE_CODEX") == "1":
                 self.fail("WORKFLOW_REQUIRE_CODEX=1 requires the Codex CLI on PATH")
             self.skipTest("optional Codex CLI integration")
-        with tempfile.TemporaryDirectory() as temp:
+        # On Linux, Codex will not create helper binaries under the shared /tmp.
+        with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as temp:
             home = Path(temp).resolve()
             package = home / "source"
             for directory in ("skills", ".agents/plugins", ".codex-plugin"):

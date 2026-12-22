@@ -7,7 +7,13 @@
 
 **把需求说清一次，让开发代理按验收标准推进。** Workflow 提供 10 个可组合的 [Agent Skills](https://agentskills.io/specification)，覆盖需求讨论、技术设计、小步实现、验证、交付和跨会话接手。
 
-日常只需记住一个入口。比如在已有项目里输入下面这段话。
+## 1.1.0 · 直接描述故障
+
+启用插件并打开项目后，可以直接说「清空搜索后，书签的顺序全乱了」。客户端自动选中技能后，代理会自行复现、确认原因，在允许的本地范围做最小修复，再按原步骤和正常场景复测。证据不足时先调查，不猜改。
+
+只想了解原因就问「为什么清空后顺序乱了？」或说「只复现，先不改」。两种说法都不会启动修改。推送、合并仍需单独授权。
+
+自动选择取决于客户端。未触发时可用下面的显式入口，或把[项目约定](skills/workflow-setup/assets/AGENTS.md)中的故障处理规则合入项目已有指令。
 
 ```text
 $workflow-develop 给书签列表增加标题搜索。输入时过滤，清空恢复原顺序。
@@ -88,7 +94,7 @@ codex plugin add workflow@hexyans-workflow
 - [换会话继续](skills/workflow-handoff/references/checkpoints.md)。默认只在会话内维护摘要。经授权可在项目外保存私有明文检查点。接手时核对现场和写入归属，旧记录不会恢复授权。
 - [多任务协作](skills/workflow-plan/references/parallel.md)。先检查依赖、路径、共享资源与名额，再建议可并行的任务。失联执行者的写入范围保持占用，直到确认停写。
 - [交付核验](skills/workflow-deliver/references/remote.md)。从 GitHub PR 或 GitLab MR 读取最少事实。队列、批准或版本未知时先补证据，再决定能否交付。
-- [验证与分发](tests/README.md)。同一套技能支持两种插件格式和单独复制。提供 44 个[决策场景](evals/README.md)，以及从定位到回归的[双会话练习](examples/resume.md)。
+- [验证与分发](tests/README.md)。同一套技能支持两种插件格式和单独复制。提供 52 个[决策场景](evals/README.md)，以及从定位到回归的[双会话练习](examples/resume.md)。
 
 无需常驻服务或专用 CLI。可选脚本使用 Python 3.11+ 标准库，路径和私有状态检查面向 macOS、Linux。没有脚本时按技能说明核对，在对话中交接。具体覆盖范围见[兼容性和升级说明](docs/installation.md)。
 

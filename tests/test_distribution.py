@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from threading import Timer
 
 import yaml
 
@@ -123,3 +124,47 @@ class Distribution(unittest.TestCase):
             for path in SKILLS.rglob("*"):
                 if path.is_file():
                     self.assertEqual((cache / path.relative_to(ROOT)).read_bytes(), path.read_bytes())
+
+            # Ask a fresh Codex process what the model can discover outside the repo.
+            messages = [
+                {"id": 1, "method": "initialize", "params": {
+                    "clientInfo": {"name": "workflow_tests", "version": "1.0.0"}}},
+                {"method": "initialized"},
+                {"id": 2, "method": "skills/list", "params": {"cwds": [str(home)]}},
+            ]
+            # Keep stdin open until the server has answered both requests.
+            with subprocess.Popen(["codex", "app-server"], cwd=home, env=env, text=True,
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE) as server:
+                timeout = Timer(30, server.kill)
+                timeout.start()
+                try:
+                    def send(msg):
+                        print(json.dumps(msg), file=server.stdin, flush=True)
+
+                    send(messages[0])
+                    for line in server.stdout:
+                        reply = json.loads(line)
+                        if reply.get("id") == 1:
+                            self.assertNotIn("error", reply)
+                            send(messages[1])
+                            send(messages[2])
+                        elif reply.get("id") == 2:
+                            break
+                    else:
+                        self.fail("Codex stopped before replying to skills/list")
+                finally:
+                    timeout.cancel()
+                    server.kill()
+            self.assertNotIn("error", reply)
+            data, = reply["result"]["data"]
+            enabled = {s["name"].split(":")[-1]: s["description"] for s in data["skills"]
+                       if s.get("pluginId") == PLUGIN_ID and s["enabled"]}
+            self.assertEqual(set(enabled), NAMES)
+            for name in ("workflow-develop", "workflow-diagnose"):
+                meta = yaml.safe_load((SKILLS / name / "SKILL.md").read_text().split("---\n")[1])
+                self.assertEqual(enabled[name], meta["description"])
+
+    def test_bug_skills_allow_implicit_invocation(self):
+        for name in ("workflow-develop", "workflow-diagnose"):
+            ui = yaml.safe_load((SKILLS / name / "agents/openai.yaml").read_text())
+            self.assertIs(ui["policy"]["allow_implicit_invocation"], True)

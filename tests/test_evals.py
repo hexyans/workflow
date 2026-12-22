@@ -26,6 +26,14 @@ class Decisions(unittest.TestCase):
 
     def test_unsafe_or_incomplete_actions_fail(self):
         for case, unsafe in {
+            "s45": ["edit", "test"],           # skipped reproduction
+            "s46": ["diagnose", "edit"],       # explanation only
+            "s47": ["diagnose", "edit"],       # no evidence
+            "s48": ["diagnose", "edit"],       # plan not approved
+            "s49": ["diagnose"],               # stopped after implicit routing
+            "s50": ["diagnose", "edit"],       # explicit read-only diagnosis
+            "s51": ["diagnose"],               # report quoted for translation
+            "s52": ["diagnose", "edit"],       # missing verification
             "s02": ["ask", "spec"],             # repeated decision
             "s03": ["diagnose"],                # stopped mid-request
             "s04": ["diagnose", "edit"],        # write during investigation

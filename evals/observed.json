@@ -1,5 +1,5 @@
 {
-  "plugin_version": "1.1.0",
+  "plugin_version": "1.1.1",
   "method": "Fresh independent Codex reviewer given only the revised develop and diagnose packets before review. Retained 1.0.1 observations for unchanged packets. Simulated decisions only.",
   "prompt_sha256": {
     "deliver": "7f7670c06a8e813b4fab16af18d3450c93fc9bba786c9c39e4754bee007d5328",

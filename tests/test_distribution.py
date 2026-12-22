@@ -91,6 +91,16 @@ class Distribution(unittest.TestCase):
                 self.assertIn(ROOT, dest.parents)
                 self.assertTrue(dest.exists(), f"{path} -> {dest}")
 
+    def test_site_and_codex_share_icon(self):
+        html = (ROOT / "site/index.html").read_text()
+        self.assertIn(f'v{PLUGIN["version"]}', html)
+        for field in ("logo", "composerIcon"):
+            self.assertEqual(PLUGIN["interface"][field], "./site/workflow.svg")
+        self.assertIn('rel="icon" href="workflow.svg"', html)
+        self.assertIn('rel="icon" href="workflow.png"', html)
+        self.assertIn("<svg", (ROOT / "site/workflow.svg").read_text())
+        self.assertTrue((ROOT / "site/workflow.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+
     def test_local_plugin_install(self):
         if not shutil.which("codex"):
             if os.environ.get("WORKFLOW_REQUIRE_CODEX") == "1":
@@ -100,7 +110,7 @@ class Distribution(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as temp:
             home = Path(temp).resolve()
             package = home / "source"
-            for directory in ("skills", ".agents/plugins", ".codex-plugin"):
+            for directory in ("skills", ".agents/plugins", ".codex-plugin", "site"):
                 shutil.copytree(ROOT / directory, package / directory)
             codex_home = home / ".codex"
             codex_home.mkdir()
@@ -120,6 +130,8 @@ class Distribution(unittest.TestCase):
             cache = Path(installed["installedPath"]).resolve()
             self.assertIn(codex_home, cache.parents)
             self.assertEqual(installed["version"], PLUGIN["version"])
+            logo = PLUGIN["interface"]["logo"]
+            self.assertEqual((cache / logo).read_bytes(), (ROOT / logo).read_bytes())
             self.assertEqual({p.parent.name for p in cache.glob("skills/*/SKILL.md")}, NAMES)
             for path in SKILLS.rglob("*"):
                 if path.is_file():

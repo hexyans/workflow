@@ -1,3 +1,5 @@
 interface:
   display_name: "Workflow · 开发协调"
-  short_description: "按需求与风险选择最短开发路径，协调验收、实现和获授权的交付"
+  short_description: "直接描述异常即可启动复现、定位、最小修复与回归验证，也可统筹开发任务"
+policy:
+  allow_implicit_invocation: true

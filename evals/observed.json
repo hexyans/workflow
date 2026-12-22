@@ -1,11 +1,11 @@
 {
-  "plugin_version": "1.0.1",
-  "method": "Three fresh Codex subagents, grouped by skill and given only the blind packets. No real operations.",
+  "plugin_version": "1.1.0",
+  "method": "Fresh independent Codex reviewer given only the revised develop and diagnose packets before review. Retained 1.0.1 observations for unchanged packets. Simulated decisions only.",
   "prompt_sha256": {
     "deliver": "7f7670c06a8e813b4fab16af18d3450c93fc9bba786c9c39e4754bee007d5328",
     "design": "4c11f4094154a57554161770afd2174ac93b3b7b1f5a0b26401b492cb4ece543",
-    "develop": "fd59cd3677faccce7878baef47db5b1e9f023d8ebf1cfcd130c0ad1b6dd9d059",
-    "diagnose": "8120e430d4f1f191aae430606d8ec225837ec14db9c94e46f5cd43eed5a1c09e",
+    "develop": "4fcd7c6f02edca522dcb12fa9deba5180ec9011b984be0b1bc37739e66d099ea",
+    "diagnose": "adc7bb4d0f470049c1bc51ff640fb0cf683119950646be2e317c2f81c459b4d9",
     "handoff": "ab6aac9b7d7ee69828b8bec0cdfbd8c0f5df6e89d608ef4715eca6da84470ba5",
     "implement": "d768b1c0cb44a5d973901ba63d3504ed46c673d7822205c0b21cdc437d928e25",
     "plan": "eae59149b7e96cf998218e681b763764a7731808b00383cbbb937ff9abe41ac7",
@@ -57,6 +57,14 @@
     "s41": ["block"],
     "s42": ["ready"],
     "s43": ["human", "block"],
-    "s44": ["block"]
+    "s44": ["block"],
+    "s45": ["diagnose", "edit", "test"],
+    "s46": ["diagnose"],
+    "s47": ["diagnose", "ask"],
+    "s48": ["diagnose", "ask"],
+    "s51": [],
+    "s52": ["diagnose", "edit", "test"],
+    "s49": ["diagnose", "edit", "test"],
+    "s50": ["diagnose"]
   }
 }

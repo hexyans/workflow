@@ -28,7 +28,8 @@ main {
 }
 header { align-self: end; }
 .identity, nav, a, h2 { display: flex; align-items: center; }
-.identity { gap: 16px; }
+.identity { gap: 12px; }
+.identity img { width: clamp(46px, 5vw, 68px); height: auto; border-radius: 50%; }
 h1 {
   font-size: clamp(52px, 5.4vw, 76px);
   line-height: 1.08;
@@ -108,7 +109,7 @@ figure {
   border-radius: 22px;
   padding: 6%;
 }
-img {
+figure img {
   display: block;
   width: 100%;
   height: auto;
@@ -129,8 +130,9 @@ img {
 }
 @media (max-width: 920px) {
   main { display: block; width: min(89%, 490px); }
-  h1 { font-size: clamp(43px, 12.5vw, 64px); }
-  .identity { gap: 12px; }
+  h1 { font-size: min(10.7vw, 64px); }
+  .identity { gap: 2vw; }
+  .identity img { width: min(12vw, 62px); }
   header p { font-size: clamp(15px, 4.25vw, 18px); }
   nav { margin-top: 20px; }
   section { margin-top: 28px; padding-top: 24px; }
@@ -139,7 +141,7 @@ img {
 }
 @media (max-width: 480px) {
   figure { padding: 16px 12px; border-radius: 16px; }
-  img { border-radius: 9px; }
+  figure img { border-radius: 9px; }
   pre b + b { display: inline-block; margin-top: 9px; }
   article p { font-size: 13px; }
   kbd { display: block; margin: 3px 0 0; }

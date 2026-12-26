@@ -1,4 +1,5 @@
 """Smoke-test the published skill directories, not the wording of the prompts."""
+import base64
 import json
 from pathlib import Path
 import os
@@ -95,11 +96,13 @@ class Distribution(unittest.TestCase):
         html = (ROOT / "site/index.html").read_text()
         self.assertIn(f'v{PLUGIN["version"]}', html)
         for field in ("logo", "composerIcon"):
-            self.assertEqual(PLUGIN["interface"][field], "./site/workflow.svg")
-        self.assertIn('rel="icon" href="workflow.svg"', html)
-        self.assertIn('rel="icon" href="workflow.png"', html)
-        self.assertIn("<svg", (ROOT / "site/workflow.svg").read_text())
-        self.assertTrue((ROOT / "site/workflow.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertEqual(PLUGIN["interface"][field], "./site/workflow.png")
+        for attr in ('rel="icon" href', 'rel="apple-touch-icon" href', 'img src'):
+            self.assertIn(f'{attr}="workflow.png?rabbit"', html)
+        png = (ROOT / "site/workflow.png").read_bytes()
+        for path in ("site/workflow.svg", ".claude-plugin/icon.svg"):
+            self.assertIn(b"data:image/png;base64," + base64.b64encode(png), (ROOT / path).read_bytes())
+        self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
 
     def test_local_plugin_install(self):
         if not shutil.which("codex"):

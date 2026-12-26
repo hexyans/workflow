@@ -10,8 +10,8 @@
   "interface": {
     "displayName": "Workflow",
     "shortDescription": "从可检查的需求到有证据的交付",
-    "logo": "./site/workflow.svg",
-    "composerIcon": "./site/workflow.svg",
+    "logo": "./site/workflow.png",
+    "composerIcon": "./site/workflow.png",
     "developerName": "hexyans",
     "category": "Developer Tools"
   }

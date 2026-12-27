@@ -2,7 +2,13 @@
 
 [Website](https://workflow.hexyans.com/) · [中文](README.md) · [MIT](LICENSE) · [Tests](tests/README.md)
 
-Workflow 1.1.1 provides ten composable [Agent Skills](https://agentskills.io/specification) for software development. Give the agent one outcome, the behavior to preserve and a stopping point. It tracks acceptance criteria across implementation, testing, review and handoff.
+Workflow 1.2.0 provides ten composable [Agent Skills](https://agentskills.io/specification) for software development. Give the agent one outcome, the behavior to preserve and a stopping point. It tracks acceptance criteria across implementation, testing, review and handoff.
+
+## When will it ask you?
+
+The agent checks existing decisions and handles implementation details on its own. If user-visible behavior or the pass criteria are still unclear, it asks before committing to an outcome, even for a one-line change. For example, “Export the orders” might prompt “The filter matches 80 orders and 20 are on this page. Should the file contain 20 or 80?”
+
+Independent questions come together. When answers affect later choices, the agent asks in stages. Once the outcome is clear, it proceeds within the agreed scope. This applies in every autonomy mode.
 
 ## Report a bug in plain language
 
@@ -87,7 +93,7 @@ The default is local work only. To enable automatic merging for a trusted projec
 
 ## Verify or upgrade
 
-Optional helpers use Python 3.11+ and the standard library. Filesystem helpers target macOS and Linux. Without them, use the procedural checks and an in-session summary. The [two-session exercise](examples/resume.md) includes a reproducible Python fixture, independent tests and an English prompt pair. Run `python3 -B evals/run.py replay evals/observed.json` to check 52 recorded decisions offline. Replay cannot measure live model behavior.
+Optional helpers use Python 3.11+ and the standard library. Filesystem helpers target macOS and Linux. Without them, use the procedural checks and an in-session summary. The [two-session exercise](examples/resume.md) includes a reproducible Python fixture, independent tests and an English prompt pair. Run `python3 -B evals/run.py replay evals/observed.json` to check 76 recorded decisions offline. Replay cannot measure live model behavior.
 
 In 1.0.1 the [delivery preflight](skills/workflow-deliver/references/checks.md) requires a verified `push_target` for pushes. A previous optional approval no longer forces another personal review. Explicit rejections and mandatory approvals still apply. On macOS the checkpoint tool uses the directory’s actual spelling. A partial task list now returns exit code 3 with `incomplete: true`. Never assume the visible task is the only candidate. Older records saved with a different path spelling may need manual recovery.
 

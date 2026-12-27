@@ -108,3 +108,11 @@ class Preferences(unittest.TestCase):
         self.check_event("plan", "L3", "ask", "--autonomy", "collaborative", *quiet)
         self.check_event("risk", "L4", "stop", "--autonomy", "autonomous", *quiet)
         self.check_event("decision", "L3", "ask", "--autonomy", "autonomous", *quiet)
+
+    def test_product_questions_and_routine_work_across_preferences(self):
+        for autonomy in ("collaborative", "balanced", "autonomous"):
+            for notifications in ("verbose", "milestones", "decisions"):
+                with self.subTest(autonomy=autonomy, notifications=notifications):
+                    args = ("--autonomy", autonomy, "--notifications", notifications)
+                    self.check_event("routine", "L0", "silent", *args)
+                    self.check_event("decision", "L3", "ask", *args)

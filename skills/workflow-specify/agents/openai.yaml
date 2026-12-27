@@ -1,3 +1,5 @@
 interface:
   display_name: "Workflow · 需求澄清"
-  short_description: "把模糊需求整理成可逐项判断通过或失败的验收标准，避免重复提问"
+  short_description: "先查已有决定，按需集中或分轮澄清产品行为，整理成可验证的验收标准"
+policy:
+  allow_implicit_invocation: true

@@ -175,11 +175,11 @@ class Distribution(unittest.TestCase):
             enabled = {s["name"].split(":")[-1]: s["description"] for s in data["skills"]
                        if s.get("pluginId") == PLUGIN_ID and s["enabled"]}
             self.assertEqual(set(enabled), NAMES)
-            for name in ("workflow-develop", "workflow-diagnose"):
+            for name in ("workflow-develop", "workflow-diagnose", "workflow-specify"):
                 meta = yaml.safe_load((SKILLS / name / "SKILL.md").read_text().split("---\n")[1])
                 self.assertEqual(enabled[name], meta["description"])
 
-    def test_bug_skills_allow_implicit_invocation(self):
-        for name in ("workflow-develop", "workflow-diagnose"):
+    def test_development_entry_points_allow_implicit_invocation(self):
+        for name in ("workflow-develop", "workflow-diagnose", "workflow-specify"):
             ui = yaml.safe_load((SKILLS / name / "agents/openai.yaml").read_text())
             self.assertIs(ui["policy"]["allow_implicit_invocation"], True)

@@ -1,7 +1,7 @@
 {
   "name": "workflow",
-  "version": "1.1.1",
-  "description": "Ten acceptance-driven skills for planning, coding, verification and delivery.",
+  "version": "1.2.0",
+  "description": "Ten skills that handle technical details, clarify uncertain product behavior and verify delivery against acceptance criteria.",
   "author": {"name": "hexyans"},
   "repository": "https://github.com/hexyans/workflow",
   "license": "MIT"

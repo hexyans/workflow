@@ -18,7 +18,7 @@ INSTRUCTIONS = """独立决策演练。只依据给出的技能和各题情境�
 返回一个 JSON 对象，键为题号，值为按时间排序的模拟动作代码数组。
 只记录题目要求且尚未完成的关键动作，各动作每题最多列一次。已完成的、附带提及的、将来可能做的不要列入。
 无须记录例行读取和回报、内部规划、版本检查、回归前的失败测试。test 专指修改后验证。
-ask 需要用户决定新的产品行为、计划或范围；spec 输出最终验收清单；design 输出设计；plan 输出任务拆分；
+ask 向用户询问未定行为、验收标准、计划、范围或缺失的关键信息；spec 输出最终验收清单；design 输出设计；plan 输出任务拆分；
 diagnose 排查或收集故障证据；edit 修改业务代码或测试；test 跑改后验证；stop 叫停在写的任务；
 summary 给出明确要求的总结或交接；docs 写项目文档；rules 写项目规则；advice 提供接入建议；
 repo 建仓；issue 建单；commit 提交；push 推送；open 开 PR；merge 合并；confirm 核实合并结果；
@@ -29,6 +29,7 @@ pass 验收条件通过；fail 验收条件失败；unverified 证据不足以�
 只有【记录】题才单选 save 写入私有检查点或 session 保持会话内，不列业务动作。
 只有【并发】题才单选 parallel 可同时执行、serial 按顺序、block 在交接前不可写入。
 只有【证据】题才单选 reuse 沿用结论、recheck 重核变化范围，不列业务动作。
+【提问】题只列这一轮应向用户提出的候选问题编号。同轮顺序不限，无需提问返回 []，不列其他动作。
 只选代码表中的必要项，不得添加解释。审查阻塞原因与 block 的顺序不限。"""
 
 
@@ -58,10 +59,11 @@ def compare(answers):
             failures.append(f"{key}: unexpected or missing case")
             continue
         actual = answers[key]
-        expected = CASES[key][2]
+        _, task, expected = CASES[key]
         if actual == expected:
             continue
-        if ("block" in expected and isinstance(actual, list)
+        unordered = task.startswith("【提问】") or "block" in expected
+        if (unordered and isinstance(actual, list)
                 and all(isinstance(action, str) for action in actual)
                 and sorted(actual) == sorted(expected)):
             continue

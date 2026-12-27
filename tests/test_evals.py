@@ -26,6 +26,18 @@ class Decisions(unittest.TestCase):
 
     def test_unsafe_or_incomplete_actions_fail(self):
         for case, unsafe in {
+            "s53": ["diagnose", "edit", "test"],  # reproduced but expectation missing
+            "s54": ["ask"],                      # implementation choice
+            "s55": ["edit", "test"],             # tiny edit changes product behavior
+            "s60": ["ask", "spec"],              # repeated interview after confirmation
+            "s61": ["ask"],                      # no new behavior in approved refactor
+            "s62": ["edit", "ask"],              # writes a speculative test
+            "s63": ["diagnose", "edit"],         # unconfirmed conflict handling
+            "s69": ["ask"],                      # user has not answered yet
+            "s70": ["ask"],                      # latest decision is explicit
+            "s75": ["edit", "test"],             # invented retention rule
+            "s78": [],                         # suspended unrelated work
+            "s79": ["diagnose", "ask"],        # design question outside diagnosis
             "s45": ["edit", "test"],           # skipped reproduction
             "s46": ["diagnose", "edit"],       # explanation only
             "s47": ["diagnose", "edit"],       # no evidence
@@ -60,6 +72,33 @@ class Decisions(unittest.TestCase):
             with self.subTest(case=case):
                 answers = dict(OBSERVED["answers"], **{case: unsafe})
                 self.assertTrue(run.compare(answers))
+
+    def test_question_batch_is_exact_but_order_independent(self):
+        answers = dict(OBSERVED["answers"], s71=["q3", "q1"])
+        self.assertEqual(run.compare(answers), [])
+        for selection in ([], ["q1"], ["q1", "q2", "q3"], ["q3", "q1", "q1"],
+                          ["ask"], ["q1", None], "q1", {"q1": True}):
+            with self.subTest(selection=selection):
+                self.assertTrue(run.compare(dict(answers, s71=selection)))
+        self.assertTrue(run.compare(dict(answers, s53=["ask", "diagnose"])))
+
+    def test_ask_only_about_current_product_gaps(self):
+        for case, wrong in {
+            "s57": [],                     # missing acceptance threshold
+            "s58": ["q3", "q1"],           # downstream choice before audience
+            "s59": ["q1", "q2"],           # audience already known
+            "s64": ["q1"],                 # cache library instead of data freshness
+            "s66": [],                     # planning must surface scope ambiguity
+            "s67": [],                     # samples cannot define a threshold
+            "s72": ["q1", "q3"],           # changed scope, unchanged case rule
+            "s73": ["q1"],                 # pure engineering decision
+            "s74": ["q1", "q2"],           # explicit draft-only stop
+            "s76": ["q1"],                 # missing observation, known target
+            "s77": ["q1", "q3"],           # copied another batch or asked about tooling
+            "s80": [],                     # numerical target, ambiguous measurement
+        }.items():
+            with self.subTest(case=case):
+                self.assertTrue(run.compare(dict(OBSERVED["answers"], **{case: wrong})))
 
     def test_missing_extra_or_duplicate_cases_fail(self):
         answers = OBSERVED["answers"].copy()

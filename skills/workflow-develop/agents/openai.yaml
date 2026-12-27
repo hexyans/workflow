@@ -1,5 +1,5 @@
 interface:
   display_name: "Workflow · 开发协调"
-  short_description: "直接描述异常即可启动复现、定位、最小修复与回归验证，也可统筹开发任务"
+  short_description: "技术细节自行处理，产品行为或验收有疑问先问，故障先复现再修复验证"
 policy:
   allow_implicit_invocation: true

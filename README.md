@@ -1,4 +1,4 @@
-# Workflow
+# <img src="site/workflow.png" width="36" height="36" align="absmiddle" alt=""> Workflow
 
 [官网](https://workflow.hexyans.com/) · [English](README.en.md) · [安装与升级](docs/installation.md) · [跨会话实测](examples/resume.md)
 

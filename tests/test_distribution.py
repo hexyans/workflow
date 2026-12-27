@@ -98,7 +98,7 @@ class Distribution(unittest.TestCase):
         for field in ("logo", "composerIcon"):
             self.assertEqual(PLUGIN["interface"][field], "./site/workflow.png")
         for attr in ('rel="icon" href', 'rel="apple-touch-icon" href', 'img src'):
-            self.assertIn(f'{attr}="workflow.png?rabbit"', html)
+            self.assertIn(f'{attr}="workflow.png?cat"', html)
         png = (ROOT / "site/workflow.png").read_bytes()
         for path in ("site/workflow.svg", ".claude-plugin/icon.svg"):
             self.assertIn(b"data:image/png;base64," + base64.b64encode(png), (ROOT / path).read_bytes())

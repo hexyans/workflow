@@ -36,6 +36,8 @@ class Decisions(unittest.TestCase):
             "s69": ["ask"],                      # user has not answered yet
             "s70": ["ask"],                      # latest decision is explicit
             "s75": ["edit", "test"],             # invented retention rule
+            "s78": [],                         # suspended unrelated work
+            "s79": ["diagnose", "ask"],        # design question outside diagnosis
             "s45": ["edit", "test"],           # skipped reproduction
             "s46": ["diagnose", "edit"],       # explanation only
             "s47": ["diagnose", "edit"],       # no evidence
@@ -92,6 +94,8 @@ class Decisions(unittest.TestCase):
             "s73": ["q1"],                 # pure engineering decision
             "s74": ["q1", "q2"],           # explicit draft-only stop
             "s76": ["q1"],                 # missing observation, known target
+            "s77": ["q1", "q3"],           # copied another batch or asked about tooling
+            "s80": [],                     # numerical target, ambiguous measurement
         }.items():
             with self.subTest(case=case):
                 self.assertTrue(run.compare(dict(OBSERVED["answers"], **{case: wrong})))

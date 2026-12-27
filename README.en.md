@@ -93,7 +93,7 @@ The default is local work only. To enable automatic merging for a trusted projec
 
 ## Verify or upgrade
 
-Optional helpers use Python 3.11+ and the standard library. Filesystem helpers target macOS and Linux. Without them, use the procedural checks and an in-session summary. The [two-session exercise](examples/resume.md) includes a reproducible Python fixture, independent tests and an English prompt pair. Run `python3 -B evals/run.py replay evals/observed.json` to check 76 recorded decisions offline. Replay cannot measure live model behavior.
+Optional helpers use Python 3.11+ and the standard library. Filesystem helpers target macOS and Linux. Without them, use the procedural checks and an in-session summary. The [two-session exercise](examples/resume.md) includes a reproducible Python fixture, independent tests and an English prompt pair. Run `python3 -B evals/run.py replay evals/observed.json` to check 80 recorded decisions offline. Replay cannot measure live model behavior.
 
 In 1.0.1 the [delivery preflight](skills/workflow-deliver/references/checks.md) requires a verified `push_target` for pushes. A previous optional approval no longer forces another personal review. Explicit rejections and mandatory approvals still apply. On macOS the checkpoint tool uses the directory’s actual spelling. A partial task list now returns exit code 3 with `incomplete: true`. Never assume the visible task is the only candidate. Older records saved with a different path spelling may need manual recovery.
 
